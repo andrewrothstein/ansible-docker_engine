@@ -17,6 +17,7 @@ docker_engine_certs_d: /etc/docker/certs.d
 #     ca_cert: my-registry-ca.pem
 
 ## override init system - currently support rc and systemd
+## (the systemd drop-in is only written when this is systemd)
 # docker_engine_init: systemd
 
 docker_engine_tls_dir: '{{ ansible_facts["env"]["HOME"] }}/.docker'

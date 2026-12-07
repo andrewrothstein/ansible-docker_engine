@@ -1,18 +1,37 @@
 ---
-# instructions per https://docs.docker.com/install/linux/docker-ce/debian/
-- name: Add apt key
+# instructions per https://docs.docker.com/engine/install/debian/
+- name: Mkdir -p {{ docker_engine_apt_keyring | dirname }}
   become: true
   become_user: root
-  ansible.builtin.apt_key:
-    url: 'https://download.docker.com/linux/{{ ansible_facts["distribution"] | lower }}/gpg'
-    id: 9DC858229FC7DD38854AE2D88D81803C0EBFCD88
-    state: present
-- name: Add apt repository
+  ansible.builtin.file:
+    path: '{{ docker_engine_apt_keyring | dirname }}'
+    state: directory
+    mode: '755'
+- name: Install the Docker apt signing key to {{ docker_engine_apt_keyring }}
   become: true
   become_user: root
-  ansible.builtin.apt_repository:
-    repo: 'deb [arch=amd64] https://download.docker.com/linux/{{ ansible_facts["distribution"] | lower }} {{ ansible_facts["distribution_release"] }} stable'
-    filename: docker-ce
-    state: present
+  ansible.builtin.copy:
+    src: docker.asc
+    dest: '{{ docker_engine_apt_keyring }}'
+    mode: '644'
+- name: Add the Docker apt repository
+  become: true
+  become_user: root
+  ansible.builtin.copy:
+    content: |
+      {{ docker_engine_apt_repo }}
+    dest: /etc/apt/sources.list.d/docker-ce.list
+    mode: '644'
+  register: docker_engine_apt_repo_file
+- name: Update the apt cache
+  become: true
+  become_user: root
+  ansible.builtin.apt:
+    update_cache: true
+  changed_when: false
+  register: docker_engine_apt_update
+  until: docker_engine_apt_update is succeeded
+  retries: 3
+  delay: 10
 - name: Installing OS pkgs
   ansible.builtin.include_tasks: os-pkgs.yml
