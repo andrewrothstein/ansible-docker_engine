@@ -10,8 +10,4 @@ docker_engine_addl_pkgs:
     - thin-provisioning-tools
 
 docker_engine_os_pkgs:
-  - apt-transport-https
   - ca-certificates
-  - curl
-  - gnupg2
-  - software-properties-common

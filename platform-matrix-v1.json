@@ -11,6 +11,11 @@
   },
   {
     "OS": "alpine",
+    "OS_VER": "3.24",
+    "platforms": "linux/amd64,linux/arm64"
+  },
+  {
+    "OS": "alpine",
     "OS_VER": "edge",
     "platforms": "linux/amd64,linux/arm64"
   },
@@ -27,11 +32,6 @@
   {
     "OS": "debian",
     "OS_VER": "trixie",
-    "platforms": "linux/amd64,linux/arm64"
-  },
-  {
-    "OS": "fedora",
-    "OS_VER": "43",
     "platforms": "linux/amd64,linux/arm64"
   },
   {
@@ -72,6 +72,11 @@
   {
     "OS": "ubuntu",
     "OS_VER": "noble",
+    "platforms": "linux/amd64,linux/arm64"
+  },
+  {
+    "OS": "ubuntu",
+    "OS_VER": "resolute",
     "platforms": "linux/amd64,linux/arm64"
   }
 ]

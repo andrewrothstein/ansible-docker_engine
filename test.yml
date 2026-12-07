@@ -27,3 +27,41 @@
     - name: Output of 'docker --version'
       ansible.builtin.debug:
         msg: '{{ docker_test_output.stdout }}'
+    - name: Executing 'dockerd --version'
+      ansible.builtin.command: dockerd --version
+      changed_when: false
+      register: dockerd_test_output
+    - name: Output of 'dockerd --version'
+      ansible.builtin.debug:
+        msg: '{{ dockerd_test_output.stdout }}'
+    - name: Smoke testing the docker daemon
+      block:
+        - name: Starting dockerd in the background
+          become: true
+          become_user: root
+          ansible.builtin.shell: >-
+            nohup dockerd --storage-driver=vfs --iptables=false --ip6tables=false --bridge=none
+            > /tmp/dockerd-test.log 2>&1 &
+          changed_when: false
+        - name: Executing 'docker info'
+          become: true
+          become_user: root
+          ansible.builtin.command: docker info --format '{{ "{{" }} .ServerVersion {{ "}}" }}'
+          changed_when: false
+          register: docker_info_test_output
+          until: docker_info_test_output.rc == 0
+          retries: 15
+          delay: 2
+        - name: Output of 'docker info'
+          ansible.builtin.debug:
+            msg: '{{ docker_info_test_output.stdout }}'
+      rescue:
+        - name: Reading the dockerd log
+          become: true
+          become_user: root
+          ansible.builtin.command: tail -n 40 /tmp/dockerd-test.log
+          changed_when: false
+          register: dockerd_log_test_output
+        - name: Dockerd failed to start
+          ansible.builtin.fail:
+            msg: '{{ dockerd_log_test_output.stdout_lines }}'
