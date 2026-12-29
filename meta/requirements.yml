@@ -1,3 +1,7 @@
 ---
+# Installed from git at fixed commits rather than through Ansible Galaxy.
+# v0.2.0
 - name: andrewrothstein.tls
-  version: v0.2.0
+  src: https://github.com/andrewrothstein/ansible-tls.git
+  scm: git
+  version: 7ddf64eed0788547454ea963a583a97371a253d5
